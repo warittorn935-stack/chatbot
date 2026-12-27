@@ -63,6 +63,7 @@ const input = document.querySelector('#message');
 const send = document.querySelector('#send');
 const status = document.querySelector('#input-status');
 let busy = false;
+let activeRequest = null;
 function scrollBottom() { messages.scrollTop = messages.scrollHeight; }
 function addMessage(text, role = 'bot') {
   const row = document.createElement('div');
@@ -91,9 +92,10 @@ function addReplies() {
 function showStatus(text) { status.textContent = text; status.hidden = !text; }
 function setBusy(value) {
   busy = value; send.disabled = value; input.disabled = value;
+  document.querySelectorAll('[data-route]').forEach(link => link.setAttribute('aria-disabled', String(value)));
   document.querySelectorAll('[data-question], .directory-item, .quick-replies button, #search-form button, .retry').forEach(el => { el.disabled = value; });
 }
-async function sendMessage(raw, retry = false) {
+async function sendMessage(raw, retry = false, focusAfter = true) {
   const message = raw.trim();
   if (busy || !message) return;
   if (!retry) addMessage(message, 'user');
@@ -101,12 +103,16 @@ async function sendMessage(raw, retry = false) {
   input.value = ''; showStatus(''); setBusy(true);
   const loading = addMessage('กำลังพิมพ์คำตอบ…');
   loading.querySelector('.bubble').classList.add('typing');
+  const controller = new AbortController();
+  activeRequest = controller;
   try {
     const response = await fetch('/api/chat', {
+      signal: controller.signal,
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message })
     });
     const data = await response.json();
+    if (activeRequest !== controller) return;
     loading.remove();
     if (!response.ok) {
       const row = addMessage(data.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
@@ -121,13 +127,19 @@ async function sendMessage(raw, retry = false) {
       addReplies();
     }
   } catch {
+    if (activeRequest !== controller) return;
     loading.remove();
     const row = addMessage('เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
     const button = document.createElement('button');
     button.className = 'retry'; button.textContent = 'ลองใหม่';
     button.addEventListener('click', () => sendMessage(message, true));
     row.querySelector('.bubble').append(document.createElement('br'), button);
-  } finally { setBusy(false); scrollBottom(); input.focus(); }
+  } finally {
+    if (activeRequest === controller) {
+      activeRequest = null; setBusy(false); scrollBottom();
+      if (focusAfter) input.focus();
+    }
+  }
 }
 // ตัวอย่างบทสนทนาตามภาพอ้างอิง ใช้ข้อมูลชุดเดียวกับ knowledge.json
 const divider = document.createElement('div');
@@ -163,7 +175,6 @@ document.querySelector('#search-form').addEventListener('submit', e => {
   const search = document.querySelector('#search');
   if (search.value.trim()) { sendMessage(search.value); search.value = ''; }
 });
-document.querySelector('#chat-tab').addEventListener('click', () => input.focus());
 const dialog = document.querySelector('#profile-dialog');
 document.querySelector('#profile').addEventListener('click', () => dialog.showModal());
 document.querySelector('#close-profile').addEventListener('click', () => dialog.close());
@@ -225,4 +236,92 @@ window.addEventListener('storage', event => {
   if (event.key !== 'pic-theme' && event.key !== null) return;
   themePreference = event.newValue;
   applyTheme(themePreference === 'dark' || (themePreference !== 'light' && systemTheme.matches) ? 'dark' : 'light');
+});
+
+const routeQuestions = {
+  '/home': 'แนะนำวิทยาลัยการอาชีพปราจีนบุรี',
+  '/courses': 'อยากทราบสาขาวิชาที่เปิดสอน',
+  '/admissions': 'ขอข้อมูลรับสมัครออนไลน์',
+  '/student-services': 'ขอข้อมูลบริการนักเรียน-นักศึกษา',
+  '/contact': 'ขอข้อมูลติดต่อสถาบัน',
+  '/chat': null
+};
+const routeLinks = [...document.querySelectorAll('[data-route]')];
+const savedViews = new Map();
+const welcomeNodes = [...messages.childNodes].slice(0, 2).map(node => node.cloneNode(true));
+let currentViewId;
+function currentRoute() {
+  const path = location.pathname.length > 1 && location.pathname.endsWith('/') ? location.pathname.slice(0, -1) : location.pathname;
+  return Object.hasOwn(routeQuestions, path) ? path : '/chat';
+}
+function newViewId() {
+  return window.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+function markRoute(path) {
+  routeLinks.forEach(link => {
+    const selected = link.dataset.route === path;
+    link.classList.toggle('active', selected);
+    if (selected) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  const label = routeLinks.find(link => link.dataset.route === path)?.textContent.trim();
+  document.title = (label || 'ระบบแชทบอท') + ' | วิทยาลัยการอาชีพปราจีนบุรี';
+}
+function stopPendingRouteRequest() {
+  if (!activeRequest) return;
+  const request = activeRequest;
+  activeRequest = null;
+  request.abort();
+  messages.querySelectorAll('.typing').forEach(bubble => bubble.closest('.message-row')?.remove());
+  addMessage('ยกเลิกการรอคำตอบเมื่อเปลี่ยนหน้า');
+  setBusy(false);
+}
+function saveView() {
+  if (!currentViewId) return;
+  savedViews.set(currentViewId, {
+    nodes: [...messages.childNodes],
+    scroll: messages.scrollTop,
+    draft: input.value
+  });
+}
+function showFreshRoute(path) {
+  messages.replaceChildren(...welcomeNodes.map(node => node.cloneNode(true)));
+  input.value = '';
+  showStatus('');
+  markRoute(path);
+  const question = routeQuestions[path];
+  if (question) sendMessage(question, false, false);
+  else { addReplies(); scrollBottom(); }
+}
+function restoreView(id, path) {
+  const view = savedViews.get(id);
+  if (!view) { showFreshRoute(path); return; }
+  messages.replaceChildren(...view.nodes);
+  input.value = view.draft;
+  showStatus('');
+  markRoute(path);
+  messages.scrollTop = view.scroll;
+}
+history.scrollRestoration = 'manual';
+currentViewId = history.state?.picRouteId || newViewId();
+history.replaceState({ ...history.state, picRouteId: currentViewId }, '', location.href);
+const initialRoute = currentRoute();
+markRoute(initialRoute);
+if (initialRoute !== '/chat') showFreshRoute(initialRoute);
+routeLinks.forEach(link => link.addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (busy || link.dataset.route === currentRoute()) return;
+  saveView();
+  const path = link.dataset.route;
+  currentViewId = newViewId();
+  history.pushState({ picRouteId: currentViewId }, '', path);
+  showFreshRoute(path);
+}));
+window.addEventListener('popstate', event => {
+  stopPendingRouteRequest();
+  saveView();
+  currentViewId = event.state?.picRouteId || newViewId();
+  if (!event.state?.picRouteId) history.replaceState({ ...event.state, picRouteId: currentViewId }, '', location.href);
+  restoreView(currentViewId, currentRoute());
 });
