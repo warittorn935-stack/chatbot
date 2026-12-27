@@ -24,7 +24,8 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
   const files = { '/': 'index.html', '/index.html': 'index.html', '/style.css': 'style.css', '/app.js': 'app.js', '/seal.png': 'seal.png' };
-  const name = files[pathname];
+  const routes = ['/home', '/courses', '/admissions', '/student-services', '/contact', '/chat'];
+  const name = routes.includes(pathname.replace(/\/$/, '')) ? 'index.html' : files[pathname];
   if (!name) { res.writeHead(404); res.end('Not found'); return; }
   res.setHeader('Content-Type', types[path.extname(name)]);
   res.setHeader('X-Content-Type-Options', 'nosniff');
