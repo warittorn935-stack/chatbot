@@ -69,7 +69,7 @@ function addMessage(text, role = 'bot') {
   row.className = 'message-row ' + role;
   if (role === 'bot') {
     const avatar = document.createElement('img');
-    avatar.className = 'avatar'; avatar.src = '/seal.svg'; avatar.alt = 'วิทยาลัย';
+    avatar.className = 'avatar'; avatar.src = '/seal.png'; avatar.alt = 'วิทยาลัย';
     row.append(avatar);
   }
   const bubble = document.createElement('div');
