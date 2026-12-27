@@ -6,7 +6,7 @@ const chat = require('./api/chat');
 const envPath = path.join(__dirname, '.env.local');
 if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
 const publicDir = path.join(__dirname, 'public');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   if (pathname === '/api/chat') {
@@ -23,7 +23,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
-  const files = { '/': 'index.html', '/index.html': 'index.html', '/style.css': 'style.css', '/app.js': 'app.js', '/seal.svg': 'seal.svg' };
+  const files = { '/': 'index.html', '/index.html': 'index.html', '/style.css': 'style.css', '/app.js': 'app.js', '/seal.png': 'seal.png' };
   const name = files[pathname];
   if (!name) { res.writeHead(404); res.end('Not found'); return; }
   res.setHeader('Content-Type', types[path.extname(name)]);
