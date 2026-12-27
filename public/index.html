@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b4073">
+  <title>ระบบแชทบอท | วิทยาลัยการอาชีพปราจีนบุรี</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <div class="brand">
+        <img class="seal" src="/seal.svg" alt="ตราสัญลักษณ์วิทยาลัย">
+        <div class="brand-copy">
+          <h1>วิทยาลัยการอาชีพปราจีนบุรี</h1>
+          <p>สำนักงานคณะกรรมการการอาชีวศึกษา | PRACHINBURI INDUSTRIAL AND COMMUNITY EDUCATION COLLEGE</p>
+          <strong>วินัยดี มีคุณธรรม ก้าวหน้าวิชาชีพ</strong>
+        </div>
+      </div>
+      <div class="header-service"><strong>ระบบแชทบอทแนะนำและบริการข้อมูล</strong><span>วิทยาลัยการอาชีพปราจีนบุรี</span></div>
+    </div>
+  </header>
+  <nav class="top-nav" aria-label="เมนูหลัก">
+    <div class="nav-inner wrap">
+      <div class="nav-links">
+        <button data-question="แนะนำวิทยาลัยการอาชีพปราจีนบุรี"><span data-icon="home"></span>หน้าแรก</button>
+        <button data-question="อยากทราบสาขาวิชาที่เปิดสอน"><span data-icon="book"></span>หลักสูตรที่เปิดสอน</button>
+        <button data-question="ขอข้อมูลรับสมัครออนไลน์"><span data-icon="edit"></span>รับสมัครออนไลน์</button>
+        <button data-question="ขอข้อมูลบริการนักเรียน-นักศึกษา"><span data-icon="users"></span>บริการนักเรียน-นักศึกษา</button>
+        <button data-question="ขอข้อมูลติดต่อสถาบัน"><span data-icon="messages"></span>ติดต่อสถาบัน</button>
+        <button class="active" aria-current="page" id="chat-tab"><span data-icon="help"></span>ระบบตอบคำถาม AI (แชทบอท)</button>
+      </div>
+      <div class="nav-tools">
+        <button class="profile" id="profile" aria-label="ข้อมูลผู้ใช้งาน"><span data-icon="user"></span></button>
+        <form id="search-form" role="search">
+          <span data-icon="search"></span>
+          <input id="search" type="search" aria-label="ค้นหาข้อมูลวิทยาลัย" placeholder="Search" maxlength="2000">
+        </form>
+      </div>
+    </div>
+  </nav>
+  <main class="workspace wrap">
+    <aside class="left-column">
+      <section class="card directory">
+        <h2 class="card-title">Institutional Menu &amp; Directories</h2>
+        <div id="directory-list"></div>
+      </section>
+    </aside>
+    <section class="card chat-card" aria-label="แชทบอทวิทยาลัย">
+      <div class="chat-header">
+        <div class="chat-heading">
+          <span class="chat-icon" data-icon="chat"></span>
+          <div><h2>ระบบตอบรับอัตโนมัติ (AI Chatbot) - ฝ่ายทะเบียนและแนะแนวการศึกษา <span class="verified" data-icon="check"></span></h2>
+          <p>ระบบตอบรับอัตโนมัติ government-standard official</p></div>
+        </div>
+        <div class="service-status"><span><i></i>เปิดให้บริการ (เวลาทำการ)</span><small>ระบบตอบคำถามอัตโนมัติ เวอร์ชัน 2.5.0</small></div>
+      </div>
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <form class="composer" id="chat-form">
+        <div class="input-shell">
+          <input id="message" aria-label="พิมพ์ข้อความถึงแชทบอท" placeholder="พิมพ์ข้อความเพื่อสอบถามข้อมูล (เช่น ค่าเทอม, เอกสารที่ต้องใช้)..." maxlength="2000" autocomplete="off" required>
+          <button type="button" class="tool-button" id="attach" aria-label="แนบไฟล์ข้อความ" title="แนบไฟล์ข้อความ"><span data-icon="paperclip"></span></button>
+          <input type="file" id="file" accept=".txt,text/plain" hidden>
+          <button type="button" class="tool-button" id="mic" aria-label="ป้อนข้อความด้วยเสียง" title="ป้อนข้อความด้วยเสียง"><span data-icon="mic"></span></button>
+        </div>
+        <button class="send" type="submit" id="send">ส่ง (Send)</button>
+      </form>
+      <p id="input-status" class="input-status" role="status" hidden></p>
+    </section>
+    <aside class="right-column">
+      <section class="card official">
+        <h2 class="card-title">Official Directory &amp; Notice</h2>
+        <div class="official-body">
+          <div class="contact-line"><span data-icon="pin"></span><div><strong>วิทยาลัยการอาชีพปราจีนบุรี</strong><br>306/1 ถนนราษฎรดำริ ต.หน้าเมือง<br>อ.เมืองปราจีนบุรี จ.ปราจีนบุรี 25000</div></div>
+          <div class="contact-line"><span data-icon="phone"></span><a href="tel:037212220">037-212220</a></div>
+          <div class="contact-line"><span data-icon="mail"></span><a href="mailto:chatbot@pic.ac.th">Email: chatbot@pic.ac.th</a></div>
+          <div class="map-frame" id="map-frame">
+            <button id="load-map" class="map-preview" aria-label="เปิดแผนที่ Google Maps">
+              <span class="map-street street-one"></span><span class="map-street street-two"></span><span class="map-street street-three"></span>
+              <span class="map-label">วิทยาลัยการอาชีพปราจีนบุรี<br><small>View larger map</small></span>
+              <span class="map-pin" data-icon="pin"></span>
+              <span class="map-google">Google Maps</span>
+            </button>
+          </div>
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=วิทยาลัยการอาชีพปราจีนบุรี" target="_blank" rel="noopener noreferrer">เปิดใน Google Maps ↗</a>
+        </div>
+      </section>
+      <section class="card notice" id="notice">
+        <div class="notice-heading"><h2><span data-icon="megaphone"></span>ประกาศ &amp; Notice</h2><button id="close-notice" aria-label="ปิดประกาศ"><span data-icon="close"></span></button></div>
+        <button class="notice-item" data-question="ขอรายละเอียดประกาศรับสมัครโควตาถึง 28 ก.พ. 2569"><span data-icon="bell"></span>รับสมัครโควตาถึง 28 ก.พ. 2569</button>
+      </section>
+    </aside>
+  </main>
+  <dialog id="profile-dialog"><h2>ข้อมูลผู้ใช้งาน</h2><p>คุณกำลังใช้งานแชทในฐานะผู้เยี่ยมชม</p><button id="close-profile">ปิด</button></dialog>
+</body>
+</html>
