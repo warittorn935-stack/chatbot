@@ -5,5 +5,31 @@
     "api/chat.js": {
       "includeFiles": "knowledge.json"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/home",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/courses",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admissions",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/student-services",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/chat",
+      "destination": "/index.html"
+    }
+  ]
 }
