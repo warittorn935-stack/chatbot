@@ -21,7 +21,7 @@ module.exports = async function chat(req, res) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(503).json({ error: 'ระบบยังไม่ได้ตั้งค่าบริการ กรุณาโทร 037-212220' });
   try {
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       signal: AbortSignal.timeout(25000),
@@ -31,6 +31,7 @@ module.exports = async function chat(req, res) {
         generationConfig: { temperature: 0.1, maxOutputTokens: 1000 }
       })
     });
+    if (!response.ok) console.error('Gemini request failed', { status: response.status });
     if (response.status === 429) {
       res.setHeader('Retry-After', '60');
       return res.status(429).json({ error: 'ขณะนี้มีผู้ใช้งานจำนวนมากหรือโควตาบริการเต็ม กรุณาลองใหม่ภายหลัง' });
@@ -40,7 +41,8 @@ module.exports = async function chat(req, res) {
     const answer = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('\n').trim();
     if (!answer) return res.status(502).json({ error: 'ไม่สามารถสร้างคำตอบได้ กรุณาโทร 037-212220' });
     return res.status(200).json({ answer });
-  } catch {
+  } catch (error) {
+    console.error('Gemini connection failed', { timeout: error?.name === 'TimeoutError' || error?.name === 'AbortError' });
     return res.status(502).json({ error: 'ไม่สามารถเชื่อมต่อบริการได้ กรุณาลองใหม่' });
   }
 };
