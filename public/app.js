@@ -199,3 +199,30 @@ document.querySelector('#mic').addEventListener('click', () => {
   try { recognition.start(); } catch { showStatus('ไม่สามารถเริ่มรับเสียงได้'); }
 });
 paintIcons();
+
+const themeToggle = document.querySelector('#theme-toggle');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+let themePreference;
+try { themePreference = localStorage.getItem('pic-theme'); } catch {}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === 'dark';
+  const label = dark ? 'เปิดธีมสว่าง' : 'เปิดธีมมืด';
+  themeToggle.setAttribute('aria-pressed', String(dark));
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.title = label;
+}
+applyTheme(document.documentElement.dataset.theme || 'light');
+themeToggle.addEventListener('click', () => {
+  themePreference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('pic-theme', themePreference); } catch {}
+  applyTheme(themePreference);
+});
+systemTheme.addEventListener('change', event => {
+  if (themePreference !== 'light' && themePreference !== 'dark') applyTheme(event.matches ? 'dark' : 'light');
+});
+window.addEventListener('storage', event => {
+  if (event.key !== 'pic-theme' && event.key !== null) return;
+  themePreference = event.newValue;
+  applyTheme(themePreference === 'dark' || (themePreference !== 'light' && systemTheme.matches) ? 'dark' : 'light');
+});
