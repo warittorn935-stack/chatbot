@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b4073">
   <title>ระบบแชทบอท | วิทยาลัยการอาชีพปราจีนบุรี</title>
+  <script>
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem('pic-theme'); } catch {}
+      const dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
@@ -33,6 +41,10 @@
         <button class="active" aria-current="page" id="chat-tab"><span data-icon="help"></span>ระบบตอบคำถาม AI (แชทบอท)</button>
       </div>
       <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="เปิดธีมมืด" aria-pressed="false" title="เปิดธีมมืด">
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A9 9 0 0 1 8.5 4a9 9 0 1 0 11.5 11.5Z"/></svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
         <button class="profile" id="profile" aria-label="ข้อมูลผู้ใช้งาน"><span data-icon="user"></span></button>
         <form id="search-form" role="search">
           <span data-icon="search"></span>
