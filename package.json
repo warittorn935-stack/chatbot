@@ -1,0 +1,8 @@
+{
+  "name": "pic-chatbot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": { "dev": "node dev-server.js", "test": "node --test" },
+  "engines": { "node": "22.x" }
+}
